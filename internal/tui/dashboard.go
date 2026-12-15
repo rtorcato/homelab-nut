@@ -8,6 +8,7 @@ import (
 
 	tea "github.com/charmbracelet/bubbletea"
 	"github.com/charmbracelet/lipgloss"
+	"github.com/rtorcato/go-common/text"
 	"github.com/rtorcato/homelab-nut/internal/inventory"
 	"github.com/rtorcato/homelab-nut/internal/upspoll"
 )
@@ -131,7 +132,7 @@ func renderCard(r upspoll.Row, selected bool) string {
 	body.WriteString("\n\n")
 
 	if r.Error != "" {
-		body.WriteString(errorStyle.Render("✗ " + truncateForCard(r.Error, innerWidth-2)))
+		body.WriteString(errorStyle.Render("✗ " + text.Truncate(r.Error, innerWidth-2)))
 		body.WriteString("\n")
 	} else {
 		body.WriteString(gaugeLine("Battery", r.BatteryCharge))
@@ -196,16 +197,6 @@ func runtimeLine(seconds *int) string {
 	}
 	d := time.Duration(*seconds) * time.Second
 	return fmt.Sprintf("%-8s %s", "Runtime", d.Round(time.Second))
-}
-
-func truncateForCard(s string, n int) string {
-	if len(s) <= n {
-		return s
-	}
-	if n < 2 {
-		return s[:n]
-	}
-	return s[:n-1] + "…"
 }
 
 // statusLegend describes every status code the dashboard renders and

@@ -6,11 +6,11 @@ import (
 	"io"
 	"os/signal"
 	"strconv"
-	"strings"
 	"syscall"
 	"text/tabwriter"
 	"time"
 
+	"github.com/rtorcato/go-common/text"
 	"github.com/rtorcato/homelab-nut/internal/inventory"
 	"github.com/rtorcato/homelab-nut/internal/upspoll"
 	"github.com/spf13/cobra"
@@ -129,7 +129,7 @@ func printStatusTable(w io.Writer, rows []upspoll.Row) error {
 		fmt.Fprintf(tw, "%s\t%s\t%s\t%s\t%s\t%s\t%s\t%s\n",
 			r.Host, r.Address, dash(r.UPS), dash(r.Status),
 			formatPct(r.BatteryCharge), formatPct(r.Load),
-			formatRuntime(r.BatteryRuntime), truncate(r.Error, 40))
+			formatRuntime(r.BatteryRuntime), text.Truncate(r.Error, 40))
 	}
 	return tw.Flush()
 }
@@ -154,11 +154,4 @@ func formatRuntime(seconds *int) string {
 	}
 	d := time.Duration(*seconds) * time.Second
 	return d.Round(time.Second).String()
-}
-
-func truncate(s string, n int) string {
-	if len(s) <= n {
-		return s
-	}
-	return strings.TrimSpace(s[:n-1]) + "…"
 }

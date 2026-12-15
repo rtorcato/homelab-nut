@@ -4,6 +4,7 @@ import (
 	"strings"
 	"testing"
 	"time"
+	"unicode/utf8"
 
 	tea "github.com/charmbracelet/bubbletea"
 	"github.com/rtorcato/homelab-nut/internal/inventory"
@@ -246,5 +247,21 @@ func TestStatusBadgeColorsBySeverity(t *testing.T) {
 	}
 	if got := statusBadge(upspoll.Row{Error: "boom"}); !strings.Contains(got, "ERR") {
 		t.Errorf("error badge = %q, want ERR", got)
+	}
+}
+
+// TestDashboardTruncatesMultiByteError guards the byte-slicing bug: a long
+// non-ASCII error was cut mid-rune and rendered as U+FFFD garbage.
+func TestDashboardTruncatesMultiByteError(t *testing.T) {
+	m := modelWithInventory(fixtureInventory())
+	m.dashboard.rows = []upspoll.Row{{Host: "office", Address: "10.0.0.5", Error: strings.Repeat("é", 200)}}
+	m.width = 80
+
+	out := m.View()
+	if !utf8.ValidString(out) || strings.ContainsRune(out, utf8.RuneError) {
+		t.Errorf("dashboard has broken UTF-8:\n%q", out)
+	}
+	if !strings.Contains(out, "é…") {
+		t.Errorf("dashboard error not truncated with an ellipsis\n--- view ---\n%s", out)
 	}
 }

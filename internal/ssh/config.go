@@ -9,10 +9,10 @@ package ssh
 
 import (
 	"errors"
-	"fmt"
 	"os"
-	"path/filepath"
 	"time"
+
+	"github.com/rtorcato/go-common/file"
 )
 
 // Config controls how the Executor opens connections.
@@ -79,29 +79,6 @@ func NewConfig() Config {
 	}
 }
 
-// expandHome expands a leading "~/" to $HOME. Used to keep key paths
-// readable in config files.
-func expandHome(p string) (string, error) {
-	if p == "" {
-		return "", nil
-	}
-	if p[0] != '~' {
-		return p, nil
-	}
-	home, err := os.UserHomeDir()
-	if err != nil {
-		return "", fmt.Errorf("expand ~: %w", err)
-	}
-	if p == "~" {
-		return home, nil
-	}
-	if len(p) > 1 && (p[1] == '/' || p[1] == os.PathSeparator) {
-		return filepath.Join(home, p[2:]), nil
-	}
-	// "~user" form — not supported; surface clearly.
-	return "", fmt.Errorf("~user paths not supported: %q", p)
-}
-
 // resolveKeyPath returns the first usable key path: explicit KeyPath
 // first, then the candidate list. Returns errNoKey if nothing is
 // readable.
@@ -111,7 +88,7 @@ func (c Config) resolveKeyPath() (string, error) {
 		candidates = []string{c.KeyPath}
 	}
 	for _, raw := range candidates {
-		p, err := expandHome(raw)
+		p, err := file.ExpandHome(raw)
 		if err != nil {
 			continue
 		}
@@ -129,7 +106,7 @@ func (c Config) resolveKnownHosts() (string, error) {
 	if p == "" {
 		p = "~/.ssh/known_hosts"
 	}
-	return expandHome(p)
+	return file.ExpandHome(p)
 }
 
 // errNoKey signals that no usable private key was found in any of the

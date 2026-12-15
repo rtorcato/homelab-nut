@@ -121,25 +121,3 @@ func TestHostsTabUsesConfiguredForNonServerRoles(t *testing.T) {
 		}
 	}
 }
-
-func TestTruncateCommand(t *testing.T) {
-	cases := []struct {
-		in   string
-		n    int
-		want string
-	}{
-		{"poweroff", 24, "poweroff"},
-		{"~/shutdown.sh", 24, "~/shutdown.sh"},
-		{"~/very/long/path/to/the/shutdown.sh", 24, "~/very/long/path/to/the…"},
-	}
-	for _, tc := range cases {
-		got := truncateCommand(tc.in, tc.n)
-		if got != tc.want {
-			t.Errorf("truncateCommand(%q, %d) = %q, want %q", tc.in, tc.n, got, tc.want)
-		}
-		// Result must never exceed the requested cell budget.
-		if w := len([]rune(got)); w > tc.n {
-			t.Errorf("truncateCommand(%q, %d) width %d exceeds budget", tc.in, tc.n, w)
-		}
-	}
-}

@@ -5,6 +5,7 @@ import (
 	"strings"
 
 	"github.com/charmbracelet/lipgloss"
+	"github.com/rtorcato/go-common/text"
 	"github.com/rtorcato/homelab-nut/internal/inventory"
 	"github.com/rtorcato/homelab-nut/internal/upspoll"
 )
@@ -77,9 +78,9 @@ func (m rootModel) hostRoleLines(h inventory.Host, rowByHost map[string]upspoll.
 		case inventory.RoleShutdownTarget:
 			summary := "shutdown-target"
 			if h.Shutdown != nil && h.Shutdown.Command != "" {
-				summary = fmt.Sprintf("shutdown-target (%s)", truncateCommand(h.Shutdown.Command, maxRoleCommandLen))
+				summary = fmt.Sprintf("shutdown-target (%s)", text.Truncate(h.Shutdown.Command, maxRoleCommandLen))
 				if h.Shutdown.Delay > 0 {
-					summary = fmt.Sprintf("shutdown-target (%s, +%ds)", truncateCommand(h.Shutdown.Command, maxRoleCommandLen), h.Shutdown.Delay)
+					summary = fmt.Sprintf("shutdown-target (%s, +%ds)", text.Truncate(h.Shutdown.Command, maxRoleCommandLen), h.Shutdown.Delay)
 				}
 			}
 			lines = append(lines, roleLine{summary: summary, state: "configured"})
@@ -199,17 +200,4 @@ func (m rootModel) renderHostsBlocks(rowByHost map[string]upspoll.Row) string {
 		b.WriteString("\n")
 	}
 	return strings.TrimRight(b.String(), "\n")
-}
-
-// truncateCommand shortens a shutdown command to n display cells, appending
-// an ellipsis. Rune-aware so multi-byte commands don't get cut mid-glyph.
-func truncateCommand(s string, n int) string {
-	r := []rune(s)
-	if len(r) <= n {
-		return s
-	}
-	if n < 1 {
-		return string(r[:0])
-	}
-	return string(r[:n-1]) + "…"
 }

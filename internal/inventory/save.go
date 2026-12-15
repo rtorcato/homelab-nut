@@ -3,9 +3,8 @@ package inventory
 import (
 	"fmt"
 	"io"
-	"os"
-	"path/filepath"
 
+	"github.com/rtorcato/go-common/file"
 	"gopkg.in/yaml.v3"
 )
 
@@ -17,38 +16,15 @@ func (inv *Inventory) Save(path string) error {
 		return err
 	}
 
-	// Create the temp file in the *destination's* directory, not the
-	// current working directory: os.Rename can't move across filesystems
-	// (EXDEV "cross-device link"), which happens whenever the CWD and the
-	// inventory live on different volumes (e.g. running from an external
-	// SSD while the inventory is in $HOME).
-	dir := filepath.Dir(path)
-	tmp, err := os.CreateTemp(dir, ".homelab-nut.yaml.*")
-	if err != nil {
-		return fmt.Errorf("create temp file: %w", err)
-	}
-	tmpPath := tmp.Name()
-	// Best-effort cleanup on any early return.
-	defer func() {
-		_ = os.Remove(tmpPath)
-	}()
-
-	if _, err := io.WriteString(tmp, header()); err != nil {
-		tmp.Close()
-		return fmt.Errorf("write header: %w", err)
-	}
-	if err := inv.Render(tmp); err != nil {
-		tmp.Close()
-		return err
-	}
-	if err := tmp.Close(); err != nil {
-		return fmt.Errorf("close temp file: %w", err)
-	}
-
-	if err := os.Rename(tmpPath, path); err != nil {
-		return fmt.Errorf("rename %s -> %s: %w", tmpPath, path, err)
-	}
-	return nil
+	// file.WriteAtomicFunc creates the temp file in the destination's
+	// directory (so the rename never crosses filesystems), applies the mode
+	// exactly, and removes the temp file on any error.
+	return file.WriteAtomicFunc(path, 0o600, func(w io.Writer) error {
+		if _, err := io.WriteString(w, header()); err != nil {
+			return fmt.Errorf("write header: %w", err)
+		}
+		return inv.Render(w)
+	})
 }
 
 // Render marshals inv as YAML to w. Used by Save and by the init wizard's

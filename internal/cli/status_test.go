@@ -11,6 +11,7 @@ import (
 	"strings"
 	"testing"
 	"time"
+	"unicode/utf8"
 
 	"github.com/rtorcato/homelab-nut/internal/upspoll"
 	"github.com/rtorcato/homelab-nut/internal/upspoll/upspolltest"
@@ -148,3 +149,22 @@ func writeTempInventory(t *testing.T, yaml string) string {
 // Compile-time guard so the io import stays live even if rendering tests
 // don't directly use a Writer interface assertion.
 var _ io.Writer = io.Discard
+
+// TestPrintStatusTableTruncatesMultiByteError guards the byte-slicing bug:
+// cutting a long non-ASCII error at a byte offset split a rune and printed
+// U+FFFD garbage.
+func TestPrintStatusTableTruncatesMultiByteError(t *testing.T) {
+	rows := []upspoll.Row{{Host: "rack", Address: "10.0.0.2", Error: strings.Repeat("é", 60)}}
+	var buf bytes.Buffer
+	if err := printStatusTable(&buf, rows); err != nil {
+		t.Fatal(err)
+	}
+	got := buf.String()
+	if !utf8.ValidString(got) || strings.ContainsRune(got, utf8.RuneError) {
+		t.Errorf("table has broken UTF-8:\n%q", got)
+	}
+	want := strings.Repeat("é", 39) + "…"
+	if !strings.Contains(got, want) {
+		t.Errorf("table missing %q\n---\n%s", want, got)
+	}
+}
