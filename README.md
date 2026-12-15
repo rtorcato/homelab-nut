@@ -53,7 +53,7 @@ Once a stable (non-pre-release) `v1.0` ships, `…/releases/latest/download/…`
 
 ### Build or run from source (development)
 
-Go 1.25+ required (`brew install go`).
+Go 1.26+ required (`brew install go`).
 
 ```bash
 make run                      # build bin/homelab-nut and launch the TUI
