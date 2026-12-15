@@ -34,7 +34,7 @@ Don't demote either path. If you add a TUI screen, expose the same capability as
 | `make docs-cli` | Regenerate Docusaurus CLI reference from cobra |
 | `make docs-dev` / `make docs-build` | Local docs site dev server / static build |
 
-**Go version:** 1.25+ (driven by x/crypto v0.53). CI uses 1.25.
+**Go version:** 1.26+ (go-common requires 1.26). CI uses 1.26.
 **Local dev:** `brew install go` works fine.
 
 ---
