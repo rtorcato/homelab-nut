@@ -8,6 +8,7 @@ import (
 	"text/tabwriter"
 	"time"
 
+	"github.com/rtorcato/go-common/text"
 	"github.com/rtorcato/homelab-nut/internal/inventory"
 	"github.com/rtorcato/homelab-nut/internal/ssh"
 	"github.com/rtorcato/homelab-nut/internal/upsdetect"
@@ -175,7 +176,7 @@ func printDetectResults(w io.Writer, results []detectResult, write bool) {
 	for _, r := range results {
 		switch {
 		case r.Error != "":
-			fmt.Fprintf(tw, "%s\t-\t-\t%s\n", r.Host, truncate(r.Error, 50))
+			fmt.Fprintf(tw, "%s\t-\t-\t%s\n", r.Host, text.Truncate(r.Error, 50))
 		case len(r.Detected) == 0:
 			fmt.Fprintf(tw, "%s\t-\t-\tno UPS detected\n", r.Host)
 		default:

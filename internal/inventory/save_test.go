@@ -124,3 +124,24 @@ func TestSave_RejectsInvalid(t *testing.T) {
 		t.Fatal("expected Save to reject invalid inventory")
 	}
 }
+
+// TestSave_FileMode keeps saved inventories private (0600) regardless of umask.
+func TestSave_FileMode(t *testing.T) {
+	inv := &Inventory{
+		Hosts: []Host{{
+			Name: "h1", Address: "192.0.2.1", User: "u",
+			Roles: []Role{RoleNUTClient},
+		}},
+	}
+	path := filepath.Join(t.TempDir(), "homelab-nut.yaml")
+	if err := inv.Save(path); err != nil {
+		t.Fatalf("Save: %v", err)
+	}
+	fi, err := os.Stat(path)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if got := fi.Mode().Perm(); got != 0o600 {
+		t.Errorf("mode = %o, want 600", got)
+	}
+}

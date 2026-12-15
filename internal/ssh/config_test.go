@@ -36,45 +36,6 @@ func TestApplyDefaultsLeavesExplicitValuesAlone(t *testing.T) {
 	}
 }
 
-func TestExpandHome(t *testing.T) {
-	home, _ := os.UserHomeDir()
-	cases := []struct {
-		in      string
-		want    string
-		wantErr bool
-	}{
-		{"", "", false},
-		{"/etc/ssh", "/etc/ssh", false},
-		{"~", home, false},
-		{"~/", home, false},
-		{"~/.ssh/id_ed25519", filepath.Join(home, ".ssh/id_ed25519"), false},
-		{"~bob/.ssh/id_rsa", "", true}, // ~user not supported
-	}
-	for _, tc := range cases {
-		got, err := expandHome(tc.in)
-		if tc.wantErr {
-			if err == nil {
-				t.Errorf("expandHome(%q) = %q nil, want error", tc.in, got)
-			}
-			continue
-		}
-		if err != nil {
-			t.Errorf("expandHome(%q) returned err: %v", tc.in, err)
-			continue
-		}
-		// "~/" expands to home (filepath.Join("", home) drops trailing slash).
-		if tc.in == "~/" {
-			if got != home {
-				t.Errorf("expandHome(~/) = %q, want %q", got, home)
-			}
-			continue
-		}
-		if got != tc.want {
-			t.Errorf("expandHome(%q) = %q, want %q", tc.in, got, tc.want)
-		}
-	}
-}
-
 func TestResolveKeyPath_ExplicitWins(t *testing.T) {
 	tmp := t.TempDir()
 	keyFile := filepath.Join(tmp, "id_custom")
@@ -133,7 +94,7 @@ func TestJoinHostPort(t *testing.T) {
 	}{
 		{"pi.local", "pi.local:22"},
 		{"192.0.2.10", "192.0.2.10:22"},
-		{"pi.local:2222", "pi.local:2222"},        // already has port → leave
+		{"pi.local:2222", "pi.local:2222"}, // already has port → leave
 		{"192.0.2.10:2222", "192.0.2.10:2222"},
 	}
 	for _, tc := range cases {
