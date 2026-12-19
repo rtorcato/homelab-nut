@@ -17,7 +17,7 @@ export default defineConfig({
 	webServer: {
 		// Build the static site, then serve it with the docusaurus production
 		// server so the test exercises the same build that ships.
-		command: 'pnpm build && pnpm serve --no-open --port 3000',
+		command: 'pnpm build && pnpm serve --no-open --host 127.0.0.1 --port 3000',
 		port: 3000,
 		reuseExistingServer: !process.env['CI'],
 		stdout: 'ignore',
